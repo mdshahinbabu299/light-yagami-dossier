@@ -45,16 +45,14 @@ export function NetworkSection() {
 
   return (
     <section id="network" className="border-t border-subtle py-20 md:py-28">
-      <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-crimson-bright">
-            05 // NETWORK &amp; ADVERSARIES
-          </p>
-          <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight text-ink-primary sm:text-5xl">
-            Allies &amp; Rivals
-          </h2>
-        </div>
-        <p className="max-w-md text-sm leading-relaxed text-ink-secondary">
+      <div className="mb-12 flex flex-col items-start md:items-end md:text-right">
+        <p className="font-mono text-xs uppercase tracking-[0.16em] text-crimson-bright">
+          05 // NETWORK &amp; ADVERSARIES
+        </p>
+        <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight text-ink-primary sm:text-5xl">
+          Allies &amp; Rivals
+        </h2>
+        <p className="mt-3 max-w-lg text-sm leading-relaxed text-ink-secondary">
           Every actor orbiting the Kira dossier—from Shinigami spectators to Wammy&apos;s
           House successors.
         </p>
@@ -66,7 +64,7 @@ export function NetworkSection() {
             key={profile.id}
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: "some" }}
             transition={{
               duration: 0.45,
               delay: prefersReducedMotion ? 0 : index * 0.05,

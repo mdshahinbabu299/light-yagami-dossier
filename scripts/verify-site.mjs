@@ -67,6 +67,23 @@ function createStaticServer(rootDir) {
   });
 }
 
+async function scrollPageToReveal(page) {
+  await page.evaluate(async () => {
+    const totalHeight = document.documentElement.scrollHeight;
+    const step = Math.max(300, Math.floor(window.innerHeight * 0.65));
+    for (let y = 0; y <= totalHeight; y += step) {
+      window.scrollTo({ top: y, behavior: "instant" });
+      await new Promise((r) => setTimeout(r, 80));
+    }
+    window.scrollTo({ top: totalHeight, behavior: "instant" });
+  });
+  await page.waitForTimeout(400);
+  await page.evaluate(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+  await page.waitForTimeout(200);
+}
+
 async function run() {
   if (!fs.existsSync(OUT_DIR)) {
     console.error(`Build output directory not found: ${OUT_DIR}`);
@@ -127,6 +144,7 @@ async function run() {
       path: path.join(SCREENSHOTS_DIR, "desktop-1280.png"),
       fullPage: false,
     });
+    await scrollPageToReveal(desktopPage);
     await desktopPage.screenshot({
       path: path.join(SCREENSHOTS_DIR, "desktop-1280-full.png"),
       fullPage: true,
@@ -180,6 +198,7 @@ async function run() {
       path: path.join(SCREENSHOTS_DIR, "mobile-360.png"),
       fullPage: false,
     });
+    await scrollPageToReveal(mobilePage);
     await mobilePage.screenshot({
       path: path.join(SCREENSHOTS_DIR, "mobile-360-full.png"),
       fullPage: true,

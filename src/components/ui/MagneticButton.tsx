@@ -9,6 +9,7 @@ interface MagneticButtonProps {
   onClick?: () => void;
   variant?: "primary" | "secondary" | "ghost";
   className?: string;
+  wrapperClassName?: string;
   type?: "button" | "submit" | "reset";
   ariaLabel?: string;
   strength?: number;
@@ -20,6 +21,7 @@ export function MagneticButton({
   onClick,
   variant = "primary",
   className = "",
+  wrapperClassName = "inline-block",
   type = "button",
   ariaLabel,
   strength = 0.22,
@@ -63,7 +65,7 @@ export function MagneticButton({
       onMouseLeave={handleMouseLeave}
       animate={{ x: offset.x, y: offset.y }}
       transition={{ type: "spring", stiffness: 260, damping: 20, mass: 0.5 }}
-      className="inline-block"
+      className={wrapperClassName}
     >
       {href ? (
         <a href={href} aria-label={ariaLabel} className={sharedClasses}>

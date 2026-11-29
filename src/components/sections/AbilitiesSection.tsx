@@ -21,7 +21,7 @@ function RadialGaugeCard({
     <motion.article
       initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
       whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{
         duration: 0.5,
         delay: prefersReducedMotion ? 0 : index * 0.06,
@@ -96,7 +96,7 @@ function RadialGaugeCard({
                   : { strokeDashoffset: CIRCUMFERENCE }
               }
               whileInView={{ strokeDashoffset: targetOffset }}
-              viewport={{ once: true, amount: 0.3 }}
+              viewport={{ once: true, amount: "some" }}
               transition={{
                 duration: prefersReducedMotion ? 0 : 1.05,
                 delay: prefersReducedMotion ? 0 : 0.1 + index * 0.07,
@@ -137,19 +137,25 @@ function RadialGaugeCard({
 export function AbilitiesSection() {
   return (
     <section id="abilities" className="border-t border-subtle py-20 md:py-28">
-      <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
-        <div>
+      <div className="relative mb-12">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 left-0 select-none font-serif text-[7rem] font-bold leading-none text-ink-primary/[0.04] sm:text-[9rem]"
+        >
+          02
+        </span>
+        <div className="relative z-10">
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-crimson-bright">
             02 // CAPABILITY ASSESSMENT
           </p>
           <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight text-ink-primary sm:text-5xl">
             Calibrated Aptitudes
           </h2>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">
+            Evaluated across tactical planning, deductive synthesis, social engineering, and
+            unflinching composure under direct observation.
+          </p>
         </div>
-        <p className="max-w-md text-sm leading-relaxed text-ink-secondary">
-          Evaluated across tactical planning, deductive synthesis, social engineering, and
-          unflinching composure under direct observation.
-        </p>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

@@ -121,7 +121,11 @@ export function HeroSection() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 top-1/2 -z-10 h-72 w-72 -translate-y-1/2 rounded-full bg-crimson/10 blur-[110px]"
+        className="pointer-events-none absolute right-[-80px] top-[35%] z-0 h-[480px] w-[480px] -translate-y-1/2 rounded-full bg-crimson/20 blur-[120px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[20px] top-[38%] z-0 h-[240px] w-[240px] -translate-y-1/2 rounded-full bg-apple/15 blur-[80px]"
       />
 
       <div className="relative z-10 max-w-4xl">
@@ -132,6 +136,8 @@ export function HeroSection() {
 
         <HandwrittenReveal
           as="h1"
+          immediate
+          duration={0.45}
           className="font-serif text-5xl font-medium leading-[0.98] tracking-[-0.02em] text-ink-primary sm:text-7xl lg:text-8xl"
         >
           Light Yagami{" "}
@@ -142,22 +148,34 @@ export function HeroSection() {
 
         <HandwrittenReveal
           as="p"
-          delay={0.15}
+          immediate
+          delay={0.12}
+          duration={0.45}
           className="mt-8 max-w-2xl text-base leading-[1.7] text-ink-secondary sm:text-lg"
         >
           {SITE_CONFIG.tagline}
         </HandwrittenReveal>
 
-        <div className="mt-10 flex flex-wrap items-center gap-4">
-          <MagneticButton href="#profile" variant="primary">
+        <div className="mt-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
+          <MagneticButton
+            href="#profile"
+            variant="primary"
+            wrapperClassName="w-full sm:w-auto"
+            className="w-full justify-center sm:w-auto"
+          >
             Open the dossier
           </MagneticButton>
-          <MagneticButton href="#contact" variant="secondary">
+          <MagneticButton
+            href="#contact"
+            variant="secondary"
+            wrapperClassName="w-full sm:w-auto"
+            className="w-full justify-center sm:w-auto"
+          >
             Contact
           </MagneticButton>
         </div>
 
-        <div className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-subtle pt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
+        <div className="mt-14 flex w-full flex-wrap items-center justify-between gap-4 border-t border-subtle pt-5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
           <span>SUBJECT // YAGAMI, L.</span>
           <span>CLEARANCE // KIRA-01</span>
           <span>ORIGIN // KANTO, JP</span>

@@ -35,20 +35,22 @@ export function TimelineSection() {
 
   return (
     <section id="timeline" className="border-t border-subtle py-20 md:py-28">
-      <div className="mb-12 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
+      <div className="mb-12 text-center">
+        <div className="flex items-center gap-4">
+          <span aria-hidden="true" className="h-px flex-1 bg-subtle" />
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-crimson-bright">
             04 // THE DUEL OF MINDS
           </p>
-          <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight text-ink-primary sm:text-5xl">
-            Light vs. L — The Chessboard
-          </h2>
+          <span aria-hidden="true" className="h-px flex-1 bg-subtle" />
         </div>
+        <h2 className="mt-4 font-serif text-3xl font-medium tracking-tight text-ink-primary sm:text-5xl">
+          Light vs. L — The Chessboard
+        </h2>
 
         {/* Active chess move indicator */}
         <div
           aria-live="polite"
-          className="flex items-center gap-4 rounded-[2px] border border-subtle bg-elevated px-4 py-3"
+          className="mx-auto mt-6 inline-flex max-w-full items-center gap-4 rounded-[2px] border border-subtle bg-elevated px-4 py-3 text-left"
         >
           {activeMove.side === "light" ? (
             <ChessKingIcon size={20} className="shrink-0 text-crimson-bright" />
@@ -73,11 +75,11 @@ export function TimelineSection() {
         </div>
       </div>
 
-      <div ref={containerRef} className="relative pl-8 sm:pl-12">
+      <div ref={containerRef} className="relative pl-11 sm:pl-14">
         {/* Static track */}
         <div
           aria-hidden="true"
-          className="absolute bottom-0 left-3 top-0 w-px bg-subtle sm:left-5"
+          className="absolute bottom-0 left-4 top-0 w-px bg-subtle sm:left-5"
         />
 
         {/* Scroll-driven GPU-composited progress spine */}
@@ -86,7 +88,7 @@ export function TimelineSection() {
           style={{
             scaleY: prefersReducedMotion ? 1 : spineScaleY,
           }}
-          className="absolute bottom-0 left-3 top-0 w-px origin-top bg-crimson-bright sm:left-5"
+          className="absolute bottom-0 left-4 top-0 w-px origin-top bg-crimson-bright sm:left-5"
         />
 
         <ol className="space-y-8">
@@ -99,7 +101,7 @@ export function TimelineSection() {
                 key={move.id}
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                 whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: "some" }}
                 transition={{
                   duration: 0.45,
                   ease: [0.22, 1, 0.36, 1],
@@ -109,7 +111,7 @@ export function TimelineSection() {
                 {/* Node marker on spine */}
                 <span
                   aria-hidden="true"
-                  className={`absolute -left-8 top-6 flex h-6 w-6 items-center justify-center rounded-full border transition-colors duration-300 sm:-left-10 ${
+                  className={`absolute -left-[40px] top-6 flex h-6 w-6 items-center justify-center rounded-full border transition-colors duration-300 sm:-left-[48px] ${
                     isLight
                       ? isActive
                         ? "border-crimson-bright bg-crimson text-ink-primary"

@@ -70,7 +70,7 @@ export function ProfileSection() {
         <motion.aside
           initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           aria-label="Archival dossier metadata"
           className="rounded-[2px] border border-subtle bg-elevated p-6 sm:p-8 lg:col-span-5"

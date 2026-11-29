@@ -45,20 +45,23 @@ export function CasesSection() {
 
   return (
     <section id="cases" className="border-t border-subtle py-20 md:py-28">
-      <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
+      <div className="mb-10">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between">
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-crimson-bright">
             03 // OPERATIONAL ARCHIVE
           </p>
-          <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight text-ink-primary sm:text-5xl">
-            Case Files
-          </h2>
+          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
+            {filteredCases.length} {filteredCases.length === 1 ? "Record" : "Records"} Indexed
+          </span>
         </div>
+        <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight text-ink-primary sm:text-5xl">
+          Case Files
+        </h2>
 
         <div
           role="group"
           aria-label="Filter case files by category"
-          className="flex flex-wrap gap-2"
+          className="mt-6 flex flex-wrap gap-2 border-t border-subtle pt-5"
         >
           {CATEGORIES.map((category) => {
             const isActive = selectedCategory === category;
@@ -89,7 +92,7 @@ export function CasesSection() {
             onClick={() => setActiveCase(item)}
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: "some" }}
             transition={{
               duration: 0.45,
               delay: prefersReducedMotion ? 0 : index * 0.05,
