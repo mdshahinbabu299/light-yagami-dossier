@@ -1,7 +1,14 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { chromium } from "playwright";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(
+  fs.existsSync("/tmp/pw/node_modules/playwright")
+    ? "/tmp/pw/node_modules/playwright"
+    : "playwright"
+);
 
 const OUT_DIR = path.resolve(process.cwd(), "out");
 const SCREENSHOTS_DIR = path.resolve(process.cwd(), "screenshots");
