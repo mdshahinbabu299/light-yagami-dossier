@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-void: #070709;
+  --bg-elevated: #0e0e13;
+  --bg-subtle: #15151c;
+  --bg-paper: #f2ece1;
+
+  --ink-primary: #ede8df;
+  --ink-secondary: #a39d93;
+  --ink-muted: #66615a;
+  --ink-dark: #161412;
+
+  --accent-crimson: #9e1b24;
+  --accent-crimson-bright: #c8232e;
+  --accent-apple: #d93829;
+  --accent-l: #6b8cae;
+
+  --border-subtle: rgba(237, 232, 223, 0.09);
+  --border-crimson: rgba(158, 27, 36, 0.45);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-void);
+  color: var(--ink-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--bg-void);
+  color: var(--ink-primary);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--accent-crimson);
+  color: var(--ink-primary);
+}
+
+::-moz-selection {
+  background-color: var(--accent-crimson);
+  color: var(--ink-primary);
+}
+
+/* Custom archival scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-void);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #232129;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-crimson);
+}
