@@ -39,10 +39,13 @@ jobs:
         run: pnpm build
 
       - name: Install Playwright Chromium
-        run: npm install --no-save playwright && npx playwright install chromium
+        run: |
+          mkdir -p /tmp/pw
+          npm install --prefix /tmp/pw --no-save playwright
+          /tmp/pw/node_modules/.bin/playwright install chromium
 
       - name: Verify built site and capture screenshots
-        run: node scripts/verify-site.mjs
+        run: NODE_PATH=/tmp/pw/node_modules node scripts/verify-site.mjs
 
       - name: Upload screenshots
         if: always()
