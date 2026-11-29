@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
 import { CASE_FILES, type CaseCategory, type CaseFile } from "@/data/cases";
@@ -18,6 +18,9 @@ export function CasesSection() {
   const [selectedCategory, setSelectedCategory] = useState<"All" | CaseCategory>("All");
   const [activeCase, setActiveCase] = useState<CaseFile | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const modalRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   const filteredCases =
     selectedCategory === "All"
@@ -27,9 +30,41 @@ export function CasesSection() {
   useEffect(() => {
     if (!activeCase) return;
 
+    const previousTrigger = triggerRef.current;
+    const focusFrame = window.requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setActiveCase(null);
+        return;
+      }
+
+      if (event.key === "Tab" && modalRef.current) {
+        const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusableElements.length === 0) return;
+
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+
+        if (event.shiftKey) {
+          if (
+            document.activeElement === firstElement ||
+            !modalRef.current.contains(document.activeElement)
+          ) {
+            event.preventDefault();
+            lastElement.focus();
+          }
+        } else if (
+          document.activeElement === lastElement ||
+          !modalRef.current.contains(document.activeElement)
+        ) {
+          event.preventDefault();
+          firstElement.focus();
+        }
       }
     };
 
@@ -38,8 +73,12 @@ export function CasesSection() {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      window.cancelAnimationFrame(focusFrame);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      window.requestAnimationFrame(() => {
+        previousTrigger?.focus();
+      });
     };
   }, [activeCase]);
 
@@ -71,7 +110,7 @@ export function CasesSection() {
                 type="button"
                 onClick={() => setSelectedCategory(category)}
                 aria-pressed={isActive}
-                className={`rounded-[2px] border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-bright ${
+                className={`min-h-[44px] rounded-[2px] border px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-bright ${
                   isActive
                     ? "border-crimson bg-crimson text-ink-primary"
                     : "border-subtle bg-elevated text-ink-secondary hover:border-crimson/60 hover:text-ink-primary"
@@ -84,12 +123,32 @@ export function CasesSection() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {filteredCases.map((item, index) => (
-          <motion.button
-            key={item.id}
+      {filteredCases.length === 0 ? (
+        <div className="rounded-[2px] border border-subtle bg-elevated p-8 text-center">
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-crimson-bright">
+            00 // NO RECORDS MATCHED
+          </p>
+          <p className="mt-2 font-serif text-2xl text-ink-primary">
+            No indexed case files in &ldquo;{selectedCategory}&rdquo;.
+          </p>
+          <button
             type="button"
-            onClick={() => setActiveCase(item)}
+            onClick={() => setSelectedCategory("All")}
+            className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-[2px] border border-crimson bg-crimson px-5 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-primary transition-colors hover:border-crimson-bright hover:bg-crimson-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-bright"
+          >
+            Reset Filter
+          </button>
+        </div>
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2">
+          {filteredCases.map((item, index) => (
+            <motion.button
+              key={item.id}
+              type="button"
+              onClick={(e) => {
+                triggerRef.current = e.currentTarget;
+                setActiveCase(item);
+              }}
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
             viewport={{ once: true, amount: "some" }}
@@ -136,7 +195,8 @@ export function CasesSection() {
             </div>
           </motion.button>
         ))}
-      </div>
+        </div>
+      )}
 
       <AnimatePresence>
         {activeCase && (
@@ -150,6 +210,7 @@ export function CasesSection() {
             className="fixed inset-0 z-50 flex items-center justify-center bg-void/80 p-4 backdrop-blur-sm sm:p-6"
           >
             <motion.div
+              ref={modalRef}
               key={activeCase.id}
               role="dialog"
               aria-modal="true"
@@ -184,6 +245,7 @@ export function CasesSection() {
                 </div>
 
                 <button
+                  ref={closeButtonRef}
                   type="button"
                   onClick={() => setActiveCase(null)}
                   aria-label="Close case file details"

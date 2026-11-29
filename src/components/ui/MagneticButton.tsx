@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 interface MagneticButtonProps {
@@ -27,12 +27,22 @@ export function MagneticButton({
   strength = 0.22,
 }: MagneticButtonProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const isFinePointerRef = useRef(false);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const prefersReducedMotion = useReducedMotion();
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(pointer: fine)");
+    const updatePointer = () => {
+      isFinePointerRef.current = mediaQuery.matches;
+    };
+    updatePointer();
+    mediaQuery.addEventListener("change", updatePointer);
+    return () => mediaQuery.removeEventListener("change", updatePointer);
+  }, []);
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion || !ref.current) return;
-    if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (prefersReducedMotion || !ref.current || !isFinePointerRef.current) return;
 
     const rect = ref.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;

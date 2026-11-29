@@ -55,12 +55,10 @@ export function HandwrittenReveal({
     <Component
       initial={{
         opacity: 0,
-        y: 10,
         clipPath: "inset(0 100% 0 0)",
       }}
       whileInView={{
         opacity: 1,
-        y: 0,
         clipPath: "inset(0 0% 0 0)",
       }}
       viewport={{ once: true, amount: "some" }}
@@ -69,6 +67,7 @@ export function HandwrittenReveal({
         delay,
         ease: [0.22, 1, 0.36, 1],
       }}
+      style={{ willChange: "clip-path" }}
       className={className}
     >
       {children}

@@ -10,8 +10,8 @@
 - [x] **Pass 2:** Foundation (repo, GitHub Actions CI + Playwright + Cloudflare Pages deploy, tokens, core components, data files)
 - [x] **Pass 3:** Build all 8 sections to complete v1
 - [x] **Pass 4:** Polish Pass 1 (Visual — 360/768/1280 screenshots, 10-point critique, fixes applied)
-- [ ] **Pass 5:** Polish Pass 2 (Motion & Feel — 60 FPS mobile, reduced-motion, touch/hover)
-- [ ] **Pass 6:** Polish Pass 3 (Quality — a11y, SEO, OG image, sitemap, favicon, README.md)
+- [x] **Pass 5:** Polish Pass 2 (Motion & Feel — 60 FPS mobile, reduced-motion, touch/hover)
+- [x] **Pass 6:** Polish Pass 3 (Quality — a11y, SEO, OG image, sitemap, favicon, README.md) — ready for final CI verification
 
 ## Known Issues
 - None yet.

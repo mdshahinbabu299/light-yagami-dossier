@@ -30,6 +30,7 @@ const config: Config = {
         serif: ["var(--font-serif)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "monospace"],
+        jp: ["var(--font-jp)", "serif"],
       },
       borderColor: {
         subtle: "var(--border-subtle)",

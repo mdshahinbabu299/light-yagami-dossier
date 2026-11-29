@@ -47,7 +47,7 @@ export function Navbar() {
         </a>
 
         {/* Desktop navigation */}
-        <nav aria-label="Dossier sections" className="hidden items-center gap-4 md:flex lg:gap-7">
+        <nav aria-label="Dossier sections" className="hidden items-center gap-6 lg:flex xl:gap-7">
           {NAV_LINKS.map((item) => (
             <a
               key={item.href}
@@ -69,7 +69,7 @@ export function Navbar() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-dossier-drawer"
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-subtle bg-elevated text-ink-primary transition-colors hover:border-crimson md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-subtle bg-elevated text-ink-primary transition-colors hover:border-crimson lg:hidden"
         >
           {mobileOpen ? <X size={18} /> : <Menu size={18} />}
         </button>
@@ -85,7 +85,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="border-b border-subtle bg-elevated px-5 py-6 md:hidden"
+            className="border-b border-subtle bg-elevated px-5 py-6 lg:hidden"
           >
             <ul className="flex flex-col gap-4">
               {NAV_LINKS.map((item) => (

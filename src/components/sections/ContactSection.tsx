@@ -1,17 +1,19 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef, useState, type FormEvent } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { PenTool, Send } from "lucide-react";
 import { SITE_CONFIG, SOCIAL_LINKS } from "@/data/site";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 
 export function ContactSection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [name, setName] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const isInView = useInView(sectionRef, { amount: "some" });
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -36,7 +38,7 @@ export function ContactSection() {
       : "Begin writing on the page—every line is recorded in archival ink.";
 
   return (
-    <section id="contact" className="border-t border-subtle py-20 md:py-28">
+    <section ref={sectionRef} id="contact" className="border-t border-subtle py-20 md:py-28">
       <div className="mb-12 border-l-2 border-crimson pl-5">
         <p className="font-mono text-xs uppercase tracking-[0.16em] text-crimson-bright">
           06 // ARCHIVAL DISPATCH
@@ -74,17 +76,21 @@ export function ContactSection() {
                 <motion.span
                   aria-hidden="true"
                   animate={
-                    prefersReducedMotion
+                    prefersReducedMotion || !isInView
                       ? undefined
                       : message.length > 0
                         ? { x: [0, 3, 0], y: [0, -2, 0] }
                         : { opacity: [0.65, 1, 0.65] }
                   }
-                  transition={{
-                    duration: message.length > 0 ? 0.55 : 2.2,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
+                  transition={
+                    prefersReducedMotion || !isInView
+                      ? undefined
+                      : {
+                          duration: message.length > 0 ? 0.55 : 2.2,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                        }
+                  }
                   className="inline-flex text-crimson"
                 >
                   <PenTool size={14} />
@@ -102,8 +108,8 @@ export function ContactSection() {
               {!prefersReducedMotion && (
                 <motion.span
                   aria-hidden="true"
-                  animate={{ opacity: [1, 0, 1] }}
-                  transition={{ duration: 1, repeat: Infinity }}
+                  animate={isInView ? { opacity: [1, 0, 1] } : { opacity: 1 }}
+                  transition={isInView ? { duration: 1, repeat: Infinity } : undefined}
                   className="ml-1 inline-block h-4 w-[2px] translate-y-0.5 bg-crimson"
                 />
               )}
@@ -176,8 +182,12 @@ export function ContactSection() {
                 </MagneticButton>
 
                 {submitted && (
-                  <p className="font-mono text-xs text-crimson">
-                    Mail client opened for {SITE_CONFIG.email}.
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="rounded-[2px] border border-crimson/35 bg-crimson/10 px-3 py-1.5 font-mono text-xs text-crimson"
+                  >
+                    Dispatch prepared for your mail client.
                   </p>
                 )}
               </div>

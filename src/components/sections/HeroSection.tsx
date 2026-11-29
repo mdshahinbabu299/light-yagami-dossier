@@ -18,6 +18,7 @@ interface Particle {
 }
 
 export function HeroSection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -32,6 +33,8 @@ export function HeroSection() {
     let width = 0;
     let height = 0;
     let particles: Particle[] = [];
+    let isInView = true;
+    let isPageVisible = !document.hidden;
 
     const createParticles = (w: number, h: number): Particle[] => {
       const count = w < 768 ? 10 : 24;
@@ -95,21 +98,67 @@ export function HeroSection() {
         ctx.fill();
       }
 
-      animationFrameId = window.requestAnimationFrame(render);
+      if (isInView && isPageVisible) {
+        animationFrameId = window.requestAnimationFrame(render);
+      } else {
+        animationFrameId = 0;
+      }
     };
 
+    const stopLoop = () => {
+      if (animationFrameId !== 0) {
+        window.cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
+    };
+
+    const startLoop = () => {
+      if (animationFrameId === 0 && isInView && isPageVisible) {
+        animationFrameId = window.requestAnimationFrame(render);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      isPageVisible = !document.hidden;
+      if (isInView && isPageVisible) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isInView = Boolean(entry?.isIntersecting);
+        if (isInView && isPageVisible) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0 }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
     resize();
-    animationFrameId = window.requestAnimationFrame(render);
+    startLoop();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     window.addEventListener("resize", resize);
 
     return () => {
-      window.cancelAnimationFrame(animationFrameId);
+      stopLoop();
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("resize", resize);
     };
   }, [prefersReducedMotion]);
 
   return (
     <section
+      ref={sectionRef}
       id="hero"
       className="relative flex min-h-[calc(100vh-4rem)] flex-col justify-center overflow-hidden py-20 md:py-28"
     >
@@ -141,7 +190,7 @@ export function HeroSection() {
           className="font-serif text-5xl font-medium leading-[0.98] tracking-[-0.02em] text-ink-primary sm:text-7xl lg:text-8xl"
         >
           Light Yagami{" "}
-          <span className="mt-2 block text-2xl font-normal italic text-ink-secondary sm:text-4xl">
+          <span className="mt-2 block font-jp text-2xl font-normal italic text-ink-secondary sm:text-4xl">
             {SITE_CONFIG.japaneseName}
           </span>
         </HandwrittenReveal>

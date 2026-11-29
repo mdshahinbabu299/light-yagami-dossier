@@ -101,6 +101,13 @@ async function run() {
   const consoleErrors = [];
   const pageErrors = [];
   const brokenAnchors = [];
+  const missingChecks = [];
+
+  for (const staticFile of ["sitemap.xml", "robots.txt"]) {
+    if (!fs.existsSync(path.join(OUT_DIR, staticFile))) {
+      missingChecks.push(`Missing static file in out/: ${staticFile}`);
+    }
+  }
 
   const browser = await chromium.launch({ headless: true });
 
@@ -139,6 +146,33 @@ async function run() {
       return missing;
     });
     brokenAnchors.push(...missingAnchors);
+
+    // Check required SEO & accessibility DOM elements
+    const domChecks = await desktopPage.evaluate(() => {
+      const issues = [];
+      const titleEl = document.querySelector("title");
+      if (!titleEl || !titleEl.textContent?.trim()) {
+        issues.push("Missing or empty <title>");
+      }
+      const descEl = document.querySelector('meta[name="description"]');
+      if (!descEl || !descEl.getAttribute("content")?.trim()) {
+        issues.push('Missing or empty meta[name="description"]');
+      }
+      const ogImageEl = document.querySelector('meta[property="og:image"]');
+      if (!ogImageEl || !ogImageEl.getAttribute("content")?.trim()) {
+        issues.push('Missing or empty meta[property="og:image"]');
+      }
+      const iconEl = document.querySelector('link[rel="icon"]');
+      if (!iconEl || !iconEl.getAttribute("href")?.trim()) {
+        issues.push('Missing link[rel="icon"]');
+      }
+      const mainEl = document.querySelector("main#main-content");
+      if (!mainEl) {
+        issues.push("Missing main#main-content");
+      }
+      return issues;
+    });
+    missingChecks.push(...domChecks);
 
     await desktopPage.screenshot({
       path: path.join(SCREENSHOTS_DIR, "desktop-1280.png"),
@@ -211,7 +245,12 @@ async function run() {
 
   console.log("Screenshots saved to screenshots/");
 
-  if (consoleErrors.length > 0 || pageErrors.length > 0 || brokenAnchors.length > 0) {
+  if (
+    consoleErrors.length > 0 ||
+    pageErrors.length > 0 ||
+    brokenAnchors.length > 0 ||
+    missingChecks.length > 0
+  ) {
     if (consoleErrors.length > 0) {
       console.error("Console errors detected:", consoleErrors);
     }
@@ -221,10 +260,15 @@ async function run() {
     if (brokenAnchors.length > 0) {
       console.error("Broken internal anchor targets:", brokenAnchors);
     }
+    if (missingChecks.length > 0) {
+      console.error("SEO / A11y / Output checks failed:", missingChecks);
+    }
     process.exit(1);
   }
 
-  console.log("Site verification passed with 0 console/page errors and 0 broken anchors.");
+  console.log(
+    "Site verification passed: 0 console/page errors, 0 broken anchors, and all SEO/a11y/output checks passed."
+  );
 }
 
 run().catch((err) => {
