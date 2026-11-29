@@ -1,0 +1,168 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { useReducedMotion } from "framer-motion";
+import { SITE_CONFIG } from "@/data/site";
+import { HandwrittenReveal } from "@/components/ui/HandwrittenReveal";
+import { MagneticButton } from "@/components/ui/MagneticButton";
+import { KiraSealIcon } from "@/components/ui/OriginalIcons";
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  alpha: number;
+  kind: "ink" | "apple";
+}
+
+export function HeroSection() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || prefersReducedMotion) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let animationFrameId = 0;
+    let width = 0;
+    let height = 0;
+    let particles: Particle[] = [];
+
+    const createParticles = (w: number, h: number): Particle[] => {
+      const count = w < 768 ? 10 : 24;
+      const items: Particle[] = [];
+      for (let i = 0; i < count; i++) {
+        const isApple = i % 3 === 0;
+        items.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * (isApple ? 0.22 : 0.08),
+          vy: isApple ? -(0.12 + Math.random() * 0.22) : 0.28 + Math.random() * 0.42,
+          radius: isApple ? 1.4 + Math.random() * 1.8 : 1 + Math.random() * 1.5,
+          alpha: isApple ? 0.22 + Math.random() * 0.25 : 0.14 + Math.random() * 0.2,
+          kind: isApple ? "apple" : "ink",
+        });
+      }
+      return items;
+    };
+
+    const resize = () => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const rect = parent.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      particles = createParticles(width, height);
+    };
+
+    const render = () => {
+      ctx.clearRect(0, 0, width, height);
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.kind === "ink" && p.y > height + 10) {
+          p.y = -10;
+          p.x = Math.random() * width;
+        } else if (p.kind === "apple" && p.y < -10) {
+          p.y = height + 10;
+          p.x = Math.random() * width;
+        }
+
+        if (p.x < -10) p.x = width + 10;
+        if (p.x > width + 10) p.x = -10;
+
+        ctx.beginPath();
+        if (p.kind === "ink") {
+          ctx.fillStyle = `rgba(237, 232, 223, ${p.alpha})`;
+          ctx.ellipse(p.x, p.y, p.radius * 0.75, p.radius * 1.6, 0, 0, Math.PI * 2);
+        } else {
+          ctx.fillStyle = `rgba(217, 56, 41, ${p.alpha})`;
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
+
+      animationFrameId = window.requestAnimationFrame(render);
+    };
+
+    resize();
+    animationFrameId = window.requestAnimationFrame(render);
+    window.addEventListener("resize", resize);
+
+    return () => {
+      window.cancelAnimationFrame(animationFrameId);
+      window.removeEventListener("resize", resize);
+    };
+  }, [prefersReducedMotion]);
+
+  return (
+    <section
+      id="hero"
+      className="relative flex min-h-[calc(100vh-4rem)] flex-col justify-center overflow-hidden py-20 md:py-28"
+    >
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+      />
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 top-1/2 -z-10 h-72 w-72 -translate-y-1/2 rounded-full bg-crimson/10 blur-[110px]"
+      />
+
+      <div className="relative z-10 max-w-4xl">
+        <div className="mb-6 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.16em] text-crimson-bright">
+          <KiraSealIcon size={18} />
+          <span>{SITE_CONFIG.classification}</span>
+        </div>
+
+        <HandwrittenReveal
+          as="h1"
+          className="font-serif text-5xl font-medium leading-[0.98] tracking-[-0.02em] text-ink-primary sm:text-7xl lg:text-8xl"
+        >
+          Light Yagami{" "}
+          <span className="mt-2 block text-2xl font-normal italic text-ink-secondary sm:text-4xl">
+            {SITE_CONFIG.japaneseName}
+          </span>
+        </HandwrittenReveal>
+
+        <HandwrittenReveal
+          as="p"
+          delay={0.15}
+          className="mt-8 max-w-2xl text-base leading-[1.7] text-ink-secondary sm:text-lg"
+        >
+          {SITE_CONFIG.tagline}
+        </HandwrittenReveal>
+
+        <div className="mt-10 flex flex-wrap items-center gap-4">
+          <MagneticButton href="#profile" variant="primary">
+            Open the dossier
+          </MagneticButton>
+          <MagneticButton href="#contact" variant="secondary">
+            Contact
+          </MagneticButton>
+        </div>
+
+        <div className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-subtle pt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
+          <span>SUBJECT // YAGAMI, L.</span>
+          <span>CLEARANCE // KIRA-01</span>
+          <span>ORIGIN // KANTO, JP</span>
+        </div>
+      </div>
+    </section>
+  );
+}
