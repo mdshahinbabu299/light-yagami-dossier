@@ -3,7 +3,6 @@ import {
   Cormorant_Garamond,
   Plus_Jakarta_Sans,
   JetBrains_Mono,
-  Noto_Serif_JP,
 } from "next/font/google";
 import { SITE_CONFIG } from "@/data/site";
 import { Providers } from "@/components/Providers";
@@ -31,13 +30,6 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-mono",
-  display: "swap",
-});
-
-const notoSerifJp = Noto_Serif_JP({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-jp",
   display: "swap",
 });
 
@@ -89,7 +81,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorantGaramond.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} ${notoSerifJp.variable}`}
+      className={`${cormorantGaramond.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-void text-ink-primary antialiased">
         <a

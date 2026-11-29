@@ -41,7 +41,7 @@ export function Navbar() {
               {SITE_CONFIG.shortTitle}
             </span>
             <span className="hidden whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted lg:block">
-              {SITE_CONFIG.japaneseName} · KIRA-01
+              FILE // KIRA-01
             </span>
           </div>
         </a>

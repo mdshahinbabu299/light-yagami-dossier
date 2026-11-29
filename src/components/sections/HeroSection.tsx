@@ -190,8 +190,9 @@ export function HeroSection() {
           className="font-serif text-5xl font-medium leading-[0.98] tracking-[-0.02em] text-ink-primary sm:text-7xl lg:text-8xl"
         >
           Light Yagami{" "}
-          <span className="mt-2 block font-jp text-2xl font-normal italic text-ink-secondary sm:text-4xl">
-            {SITE_CONFIG.japaneseName}
+          <span className="mt-3 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.26em] text-ink-secondary sm:text-sm">
+            <span className="inline-block h-[1px] w-8 bg-crimson/70" aria-hidden="true" />
+            <span>YAGAMI RAITO · TO-OH VALEDICTORIAN</span>
           </span>
         </HandwrittenReveal>
 
