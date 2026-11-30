@@ -39,10 +39,34 @@ jobs:
         run: pnpm build
 
       - name: Install Playwright Chromium
-        run: npm install --no-save playwright && npx playwright install chromium
+        run: |
+          mkdir -p /tmp/pw
+          npm install --prefix /tmp/pw --no-save playwright
+          /tmp/pw/node_modules/.bin/playwright install chromium
 
       - name: Verify built site and capture screenshots
-        run: node scripts/verify-site.mjs
+        run: NODE_PATH=/tmp/pw/node_modules node scripts/verify-site.mjs
+
+      - name: Lighthouse mobile audit
+        continue-on-error: true
+        run: |
+          CHROME_PATH="$(node -e 'console.log(require("/tmp/pw/node_modules/playwright").chromium.executablePath())')"
+          export CHROME_PATH
+          python3 -m http.server 4173 --directory out &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+          sleep 2
+          npx --yes lighthouse http://127.0.0.1:4173 \
+            --chrome-flags="--headless=new --no-sandbox" \
+            --only-categories=performance,accessibility,best-practices,seo \
+            --output=json \
+            --output-path=screenshots/lighthouse-mobile.json
+          node -e '
+            const r = require("./screenshots/lighthouse-mobile.json");
+            for (const [k, v] of Object.entries(r.categories)) {
+              console.log(`${k}: ${Math.round(v.score * 100)}`);
+            }
+          '
 
       - name: Upload screenshots
         if: always()

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 interface MagneticButtonProps {
@@ -9,6 +9,7 @@ interface MagneticButtonProps {
   onClick?: () => void;
   variant?: "primary" | "secondary" | "ghost";
   className?: string;
+  wrapperClassName?: string;
   type?: "button" | "submit" | "reset";
   ariaLabel?: string;
   strength?: number;
@@ -20,17 +21,28 @@ export function MagneticButton({
   onClick,
   variant = "primary",
   className = "",
+  wrapperClassName = "inline-block",
   type = "button",
   ariaLabel,
   strength = 0.22,
 }: MagneticButtonProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const isFinePointerRef = useRef(false);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const prefersReducedMotion = useReducedMotion();
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(pointer: fine)");
+    const updatePointer = () => {
+      isFinePointerRef.current = mediaQuery.matches;
+    };
+    updatePointer();
+    mediaQuery.addEventListener("change", updatePointer);
+    return () => mediaQuery.removeEventListener("change", updatePointer);
+  }, []);
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion || !ref.current) return;
-    if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (prefersReducedMotion || !ref.current || !isFinePointerRef.current) return;
 
     const rect = ref.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
@@ -63,7 +75,7 @@ export function MagneticButton({
       onMouseLeave={handleMouseLeave}
       animate={{ x: offset.x, y: offset.y }}
       transition={{ type: "spring", stiffness: 260, damping: 20, mass: 0.5 }}
-      className="inline-block"
+      className={wrapperClassName}
     >
       {href ? (
         <a href={href} aria-label={ariaLabel} className={sharedClasses}>

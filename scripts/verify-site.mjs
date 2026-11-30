@@ -1,7 +1,14 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { chromium } from "playwright";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(
+  fs.existsSync("/tmp/pw/node_modules/playwright")
+    ? "/tmp/pw/node_modules/playwright"
+    : "playwright"
+);
 
 const OUT_DIR = path.resolve(process.cwd(), "out");
 const SCREENSHOTS_DIR = path.resolve(process.cwd(), "screenshots");
@@ -60,6 +67,23 @@ function createStaticServer(rootDir) {
   });
 }
 
+async function scrollPageToReveal(page) {
+  await page.evaluate(async () => {
+    const totalHeight = document.documentElement.scrollHeight;
+    const step = Math.max(300, Math.floor(window.innerHeight * 0.65));
+    for (let y = 0; y <= totalHeight; y += step) {
+      window.scrollTo({ top: y, behavior: "instant" });
+      await new Promise((r) => setTimeout(r, 80));
+    }
+    window.scrollTo({ top: totalHeight, behavior: "instant" });
+  });
+  await page.waitForTimeout(400);
+  await page.evaluate(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+  await page.waitForTimeout(200);
+}
+
 async function run() {
   if (!fs.existsSync(OUT_DIR)) {
     console.error(`Build output directory not found: ${OUT_DIR}`);
@@ -77,6 +101,13 @@ async function run() {
   const consoleErrors = [];
   const pageErrors = [];
   const brokenAnchors = [];
+  const missingChecks = [];
+
+  for (const staticFile of ["sitemap.xml", "robots.txt"]) {
+    if (!fs.existsSync(path.join(OUT_DIR, staticFile))) {
+      missingChecks.push(`Missing static file in out/: ${staticFile}`);
+    }
+  }
 
   const browser = await chromium.launch({ headless: true });
 
@@ -116,10 +147,38 @@ async function run() {
     });
     brokenAnchors.push(...missingAnchors);
 
+    // Check required SEO & accessibility DOM elements
+    const domChecks = await desktopPage.evaluate(() => {
+      const issues = [];
+      const titleEl = document.querySelector("title");
+      if (!titleEl || !titleEl.textContent?.trim()) {
+        issues.push("Missing or empty <title>");
+      }
+      const descEl = document.querySelector('meta[name="description"]');
+      if (!descEl || !descEl.getAttribute("content")?.trim()) {
+        issues.push('Missing or empty meta[name="description"]');
+      }
+      const ogImageEl = document.querySelector('meta[property="og:image"]');
+      if (!ogImageEl || !ogImageEl.getAttribute("content")?.trim()) {
+        issues.push('Missing or empty meta[property="og:image"]');
+      }
+      const iconEl = document.querySelector('link[rel="icon"]');
+      if (!iconEl || !iconEl.getAttribute("href")?.trim()) {
+        issues.push('Missing link[rel="icon"]');
+      }
+      const mainEl = document.querySelector("main#main-content");
+      if (!mainEl) {
+        issues.push("Missing main#main-content");
+      }
+      return issues;
+    });
+    missingChecks.push(...domChecks);
+
     await desktopPage.screenshot({
       path: path.join(SCREENSHOTS_DIR, "desktop-1280.png"),
       fullPage: false,
     });
+    await scrollPageToReveal(desktopPage);
     await desktopPage.screenshot({
       path: path.join(SCREENSHOTS_DIR, "desktop-1280-full.png"),
       fullPage: true,
@@ -173,6 +232,7 @@ async function run() {
       path: path.join(SCREENSHOTS_DIR, "mobile-360.png"),
       fullPage: false,
     });
+    await scrollPageToReveal(mobilePage);
     await mobilePage.screenshot({
       path: path.join(SCREENSHOTS_DIR, "mobile-360-full.png"),
       fullPage: true,
@@ -185,7 +245,12 @@ async function run() {
 
   console.log("Screenshots saved to screenshots/");
 
-  if (consoleErrors.length > 0 || pageErrors.length > 0 || brokenAnchors.length > 0) {
+  if (
+    consoleErrors.length > 0 ||
+    pageErrors.length > 0 ||
+    brokenAnchors.length > 0 ||
+    missingChecks.length > 0
+  ) {
     if (consoleErrors.length > 0) {
       console.error("Console errors detected:", consoleErrors);
     }
@@ -195,10 +260,15 @@ async function run() {
     if (brokenAnchors.length > 0) {
       console.error("Broken internal anchor targets:", brokenAnchors);
     }
+    if (missingChecks.length > 0) {
+      console.error("SEO / A11y / Output checks failed:", missingChecks);
+    }
     process.exit(1);
   }
 
-  console.log("Site verification passed with 0 console/page errors and 0 broken anchors.");
+  console.log(
+    "Site verification passed: 0 console/page errors, 0 broken anchors, and all SEO/a11y/output checks passed."
+  );
 }
 
 run().catch((err) => {

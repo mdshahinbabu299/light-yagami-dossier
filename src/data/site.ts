@@ -19,6 +19,7 @@ export const SITE_CONFIG = {
     "A mind that calculates ten moves ahead. Order is not discovered in the noise—it is authored in silence.",
   description:
     "An unofficial fan-tribute portfolio framing Light Yagami as a calculating strategist whose intellect, operations, and psychological duel with L are documented in a private archival dossier.",
+  siteUrl: "https://light-yagami-dossier.pages.dev",
   email: "[YOUR_EMAIL]",
   copyrightYear: "2026",
   disclaimer:

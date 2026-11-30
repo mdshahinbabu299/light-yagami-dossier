@@ -30,29 +30,29 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-8 lg:px-12">
         <a
           href="#hero"
-          className="group flex items-center gap-3 text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-bright"
+          className="group flex shrink-0 items-center gap-3 text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-bright"
         >
           <KiraSealIcon
             size={24}
-            className="text-crimson transition-transform duration-300 group-hover:scale-105"
+            className="shrink-0 text-crimson transition-transform duration-300 group-hover:scale-105"
           />
           <div className="flex flex-col">
-            <span className="font-serif text-base font-semibold tracking-wide text-ink-primary">
+            <span className="whitespace-nowrap font-serif text-base font-semibold tracking-wide text-ink-primary">
               {SITE_CONFIG.shortTitle}
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
-              {SITE_CONFIG.japaneseName} · KIRA-01
+            <span className="hidden whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted lg:block">
+              FILE // KIRA-01
             </span>
           </div>
         </a>
 
         {/* Desktop navigation */}
-        <nav aria-label="Dossier sections" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Dossier sections" className="hidden items-center gap-6 lg:flex xl:gap-7">
           {NAV_LINKS.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="group flex items-baseline gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-bright"
+              className="group flex items-baseline gap-1.5 whitespace-nowrap font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-bright"
             >
               <span className="text-[10px] text-crimson/80 transition-colors group-hover:text-crimson-bright">
                 {item.code}
@@ -69,7 +69,7 @@ export function Navbar() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-dossier-drawer"
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-subtle bg-elevated text-ink-primary transition-colors hover:border-crimson md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-subtle bg-elevated text-ink-primary transition-colors hover:border-crimson lg:hidden"
         >
           {mobileOpen ? <X size={18} /> : <Menu size={18} />}
         </button>
@@ -85,7 +85,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="border-b border-subtle bg-elevated px-5 py-6 md:hidden"
+            className="border-b border-subtle bg-elevated px-5 py-6 lg:hidden"
           >
             <ul className="flex flex-col gap-4">
               {NAV_LINKS.map((item) => (

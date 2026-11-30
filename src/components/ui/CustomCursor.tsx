@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
 export function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [hoverState, setHoverState] = useState<"default" | "interactive">("default");
+  const visibleRef = useRef(false);
+  const hoverStateRef = useRef<"default" | "interactive">("default");
 
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
@@ -38,17 +40,34 @@ export function CustomCursor() {
     const handleMove = (e: MouseEvent) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
-      if (!visible) setVisible(true);
+      if (!visibleRef.current) {
+        visibleRef.current = true;
+        setVisible(true);
+      }
 
       const target = e.target as HTMLElement | null;
       const isInteractive = Boolean(
         target?.closest('a, button, [role="button"], input, textarea, [data-cursor="interactive"]')
       );
-      setHoverState(isInteractive ? "interactive" : "default");
+      const nextHoverState = isInteractive ? "interactive" : "default";
+      if (hoverStateRef.current !== nextHoverState) {
+        hoverStateRef.current = nextHoverState;
+        setHoverState(nextHoverState);
+      }
     };
 
-    const handleLeave = () => setVisible(false);
-    const handleEnter = () => setVisible(true);
+    const handleLeave = () => {
+      if (visibleRef.current) {
+        visibleRef.current = false;
+        setVisible(false);
+      }
+    };
+    const handleEnter = () => {
+      if (!visibleRef.current) {
+        visibleRef.current = true;
+        setVisible(true);
+      }
+    };
 
     window.addEventListener("mousemove", handleMove, { passive: true });
     document.addEventListener("mouseleave", handleLeave);
@@ -59,7 +78,7 @@ export function CustomCursor() {
       document.removeEventListener("mouseleave", handleLeave);
       document.removeEventListener("mouseenter", handleEnter);
     };
-  }, [enabled, mouseX, mouseY, visible]);
+  }, [enabled, mouseX, mouseY]);
 
   if (!enabled) return null;
 

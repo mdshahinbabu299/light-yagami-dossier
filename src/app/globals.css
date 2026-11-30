@@ -34,6 +34,10 @@ html {
   }
 }
 
+section[id] {
+  scroll-margin-top: 4.5rem;
+}
+
 body {
   background-color: var(--bg-void);
   color: var(--ink-primary);
@@ -70,4 +74,9 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-crimson);
+}
+
+*:focus-visible {
+  outline: 2px solid #c8232e;
+  outline-offset: 2px;
 }
